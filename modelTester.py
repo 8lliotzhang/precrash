@@ -39,4 +39,21 @@ pool = Pool(new_data, cat_features=cats)
 proba = bst.predict_proba(pool)
 p_fatal = float(proba[0, 2])
 
+# Weighing factors
+
+# speed
+spd_current = 120
+spd_limit = 100
+spd_factor = (spd_current/spd_limit)**2 #because of kinetic energy
+
+# dist factors
+dist_braking = 65
+dist_current = 50
+dist_factor = (dist_braking/dist_current) # there is actually a braking dist formula we can use but idk how that acc would look
+
+weigh_factor = dist_factor * spd_factor
+riskscore = p_fatal * weigh_factor
+
 print("P(fatality) =", round(p_fatal, 5))
+print("Weigh Factor = ", round(weigh_factor, 5))
+print("Weighed Risk Score = ", round(riskscore, 5))

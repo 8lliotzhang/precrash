@@ -1,0 +1,106 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Model Tester</title>
+</head>
+<body>
+  <h1>Precrash Model Tester</h1>
+
+  <form id="modelForm">
+    <fieldset>
+      <legend>Categorical Features</legend>
+      <label>C_MNTH: <input type="text" id="C_MNTH" value="12" required></label><br>
+      <label>C_HOUR: <input type="text" id="C_HOUR" value="17" required></label><br>
+      <label>C_RCFG: <input type="text" id="C_RCFG" value="4" required></label><br>
+      <label>C_WTHR: <input type="text" id="C_WTHR" value="6" required></label><br>
+      <label>C_RSUR: <input type="text" id="C_RSUR" value="5" required></label><br>
+      <label>C_RALN: <input type="text" id="C_RALN" value="4" required></label><br>
+      <label>C_TRAF: <input type="text" id="C_TRAF" value="18" required></label><br>
+      <label>V_TYPE: <input type="text" id="V_TYPE" value="1" required></label><br>
+      <label>P_SEX:  <input type="text" id="P_SEX" value="M" required></label><br>
+      <label>P_PSN:  <input type="text" id="P_PSN" value="11" required></label><br>
+      <label>P_SAFE: <input type="text" id="P_SAFE" value="1" required></label><br>
+    </fieldset>
+
+    <fieldset>
+      <legend>Numeric Features</legend>
+      <label>V_YEAR: <input type="number" id="V_YEAR" value="2017" required></label><br>
+      <label>P_AGE:  <input type="number" id="P_AGE" value="85" required></label><br>
+    </fieldset>
+
+    <fieldset>
+      <legend>Weighing Factors</legend>
+      <label>spd_current:  <input type="number" step="any" id="spd_current" value="120" required></label><br>
+      <label>spd_limit:    <input type="number" step="any" id="spd_limit" value="100" required></label><br>
+      <label>dist_braking: <input type="number" step="any" id="dist_braking" value="65" required></label><br>
+      <label>dist_current: <input type="number" step="any" id="dist_current" value="50" required></label><br>
+    </fieldset>
+
+    <button type="submit">Run Prediction</button>
+  </form>
+
+  <h2>Output</h2>
+  <pre id="output">Waiting for input...</pre>
+
+  <script>
+    // Replace with your deployed FastAPI / Flask URL (e.g., Render or Hugging Face Spaces)
+    const API_URL = "https://your-backend-url.example.com/predict";
+
+    document.getElementById("modelForm").addEventListener("submit", async function (e) {
+      e.preventDefault();
+      const outputEl = document.getElementById("output");
+      outputEl.textContent = "Running...";
+
+      const cats = [
+        "C_MNTH", "C_HOUR", "C_RCFG", "C_WTHR", "C_RSUR", "C_RALN", "C_TRAF",
+        "V_TYPE", "P_SEX", "P_PSN", "P_SAFE"
+      ];
+
+      const row = {};
+      for (let i = 0; i < cats.length; i++) {
+        const key = cats[i];
+        const val = document.getElementById(key).value.trim();
+        row[key] = val === "" ? "__MISSING__" : val;
+      }
+
+      row["V_YEAR"] = Number(document.getElementById("V_YEAR").value);
+      row["P_AGE"] = Number(document.getElementById("P_AGE").value);
+
+      const spdCurrent = Number(document.getElementById("spd_current").value);
+      const spdLimit = Number(document.getElementById("spd_limit").value);
+      const distBraking = Number(document.getElementById("dist_braking").value);
+      const distCurrent = Number(document.getElementById("dist_current").value);
+
+      const spdFactor = Math.pow(spdCurrent / spdLimit, 2);
+      const distFactor = distBraking / distCurrent;
+      const weighFactor = distFactor * spdFactor;
+
+      try {
+        const response = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(row)
+        });
+
+        if (!response.ok) {
+          throw new Error("HTTP " + response.status);
+        }
+
+        const data = await response.json();
+        const pFatal = Number(data.p_fatal);
+        const riskScore = pFatal * weighFactor;
+
+        outputEl.textContent =
+          "P(fatality) = " + pFatal.toFixed(5) + "\n" +
+          "Weigh Factor = " + weighFactor.toFixed(5) + "\n" +
+          "Weighed Risk Score = " + riskScore.toFixed(5);
+      } catch (err) {
+        outputEl.textContent =
+          "API error (" + err.message + "). Check API_URL and CORS settings.\n" +
+          "Local Weigh Factor = " + weighFactor.toFixed(5);
+      }
+    });
+  </script>
+</body>
+</html>

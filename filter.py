@@ -26,7 +26,7 @@ orig = orig[orig["P_USER"].isin(["1", "2"])]
 orig = orig[orig["P_ISEV"].isin(["1", "2", "3"])]
 
 # select features and target
-features = ["C_MNTH", "C_HOUR", "C_RCFG", "C_WTHR", "C_RSUR", "C_RALN", "C_TRAF", 
+features = ["C_MNTH", "C_WDAY", "C_HOUR", "C_RCFG", "C_WTHR", "C_RSUR", "C_RALN", "C_TRAF", 
             "V_TYPE", "V_YEAR",
             "P_SEX", "P_AGE", "P_PSN", "P_SAFE"]
 target = "P_ISEV"
@@ -48,7 +48,7 @@ train, evaluation = train_test_split(
 )
 
 # and finally we write em.
-train.to_csv('data\\v0_train.csv', index=False)
-evaluation.to_csv('data\\v0_eval.csv', index=False)
+train.to_csv('data\\v0_train+wday.csv', index=False)
+evaluation.to_csv('data\\v0_eval+wday.csv', index=False)
 
 print("All done :3")

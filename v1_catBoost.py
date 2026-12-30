@@ -17,9 +17,9 @@ print("v1 catboost start!")
 
 
 #categorical vars
-cats = ["C_MNTH", "C_HOUR", "C_RCFG", "C_WTHR", "C_RSUR", "C_RALN", "C_TRAF", "V_TYPE", "P_SEX", "P_PSN", "P_SAFE"]
+cats = ["C_WDAY", "C_MNTH", "C_HOUR", "C_RCFG", "C_WTHR", "C_RSUR", "C_RALN", "C_TRAF", "V_TYPE", "P_SEX", "P_PSN", "P_SAFE"]
 dtypes = {c: str for c in cats}
-trainset = pd.read_csv('data/v0_train.csv', dtype=dtypes, low_memory=False)
+trainset = pd.read_csv('data/v0_train+wday.csv', dtype=dtypes, low_memory=False)
 
 # V_YEAR, P_AGE turned into numerics, so we add them back as numeric
 trainset["V_YEAR"] = pd.to_numeric(trainset["V_YEAR"], errors="coerce")
@@ -30,7 +30,7 @@ X_train = trainset.drop(columns=['P_ISEV'])
 y_train = trainset['P_ISEV']          
 
 # create a test set from prev defined eval; split out answers
-testset = pd.read_csv('data/v0_eval.csv', dtype=dtypes, low_memory=False)
+testset = pd.read_csv('data/v0_eval+wday.csv', dtype=dtypes, low_memory=False)
 # add year and age as numerics again
 testset["V_YEAR"] = pd.to_numeric(testset["V_YEAR"], errors="coerce")
 testset["P_AGE"]  = pd.to_numeric(testset["P_AGE"],  errors="coerce")
@@ -147,4 +147,4 @@ pd.Series(bst.get_feature_importance(), index=X_fit.columns, name='importance') 
     .to_csv('outputs/catboost_importance.csv')
 
 # save the model
-bst.save_model("outputs/catboost_v1.cbm")
+bst.save_model("outputs/catboost_v1+wday.cbm")

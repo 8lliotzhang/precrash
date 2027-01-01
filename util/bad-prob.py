@@ -1,4 +1,7 @@
 """
+This program determines the level of overrepresentation of the day-time group in the set of eligible crashes
+
+
 Exposure-adjusted over-representation of crashes by day type and time of day.
 
 ratio = (share of crashes in a cell) / (share of vehicle-km in that cell)
@@ -9,8 +12,7 @@ import pandas as pd
 import numpy as np
 from pathlib import Path
 
-# =====================================================================
-# 1. INPUTS (edit these)
+# 1. inputs
 # =====================================================================
 
 DAY_TYPES = ["weekend", "weekday"]
@@ -39,7 +41,7 @@ QUALITY = pd.DataFrame(
     columns=TIME_BLOCKS,
 )
 
-# NCDB C_WDAY codes. ASSUMPTION: 1=Sunday ... 7=Saturday. Check your codebook.
+# weekends and weekdays
 WEEKEND_CODES = {6, 7}
 WEEKDAY_CODES = {1, 2, 3, 4, 5}
 
@@ -48,7 +50,6 @@ RATIO_CLIP = (0.5, 5.0)     # keeps extreme cells from dominating
 DATA_FILES = ["data/v0_train+wday.csv", "data/v0_eval+wday.csv"]
 
 
-# =====================================================================
 # 2. Exposure table (with overrides applied)
 # =====================================================================
 
@@ -59,7 +60,6 @@ def get_vkt():
     return vkt
 
 
-# =====================================================================
 # 3. Load crashes and assign day type / time block
 # =====================================================================
 
@@ -89,7 +89,6 @@ def crash_counts(d):
             .reindex(index=DAY_TYPES, columns=TIME_BLOCKS, fill_value=0))
 
 
-# =====================================================================
 # 4. Ratios
 # =====================================================================
 
@@ -101,19 +100,14 @@ def compute_ratios(counts, vkt):
     # A. Joint: day type x time block (crash share / km share)
     R["joint"] = (counts / N) / (vkt / K)
 
-    # B. Hour effect with day type held fixed (isolates time of day)
-    R["within_day"] = (counts.div(counts.sum(axis=1), axis=0)
-                       / vkt.div(vkt.sum(axis=1), axis=0))
-
-    # C. Day type alone (weekday vs weekend, all hours combined)
+    # B. Day type alone (weekday vs weekend, all hours combined)
     R["day_type"] = (counts.sum(axis=1) / N) / (vkt.sum(axis=1) / K)
 
-    # D. Time block alone (all days combined)
+    # C. Time block alone (all days combined)
     R["time_block"] = (counts.sum(axis=0) / N) / (vkt.sum(axis=0) / K)
     return R
 
 
-# =====================================================================
 # 5. Lookup for a single situation
 # =====================================================================
 
@@ -130,7 +124,6 @@ def time_factor(R, day_type, hour, floor=1.0):
     return max(r, floor)
 
 
-# =====================================================================
 # 6. Run
 # =====================================================================
 
@@ -146,8 +139,7 @@ def main():
     print("\n1. Day type alone (crash share / km share):\n", R["day_type"])
     print("\n2. Time block alone (all days):\n", R["time_block"])
     print("\n3. Joint day type x time block:\n", R["joint"].where(~R["low_support"]))
-    print("\n4. Time block within day type (day type held fixed):\n",
-          R["within_day"].where(~R["low_support"]))
+
     print("\nCrash counts:\n", counts)
     print("\nStatCan quality letters:\n", QUALITY)
 
@@ -160,7 +152,6 @@ def main():
     R["day_type"].to_csv("outputs/overrep_day_type.csv", header=["ratio"])
     R["time_block"].to_csv("outputs/overrep_time_block.csv", header=["ratio"])
     R["joint"].to_csv("outputs/overrep_joint.csv")
-    R["within_day"].to_csv("outputs/overrep_within_day.csv")
     counts.to_csv("outputs/crash_counts.csv")
     print("\nTables written to outputs/")
 

@@ -3,3 +3,5 @@ uvicorn
 catboost
 pandas
 pydantic
+streamlit
+numpy

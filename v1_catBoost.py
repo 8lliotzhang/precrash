@@ -168,7 +168,7 @@ pd.Series(mean_abs_shap, index=X_shap.columns, name="mean_abs_shap") \
     .sort_values(ascending=False) \
     .to_csv("outputs/shap_fatal_importance.csv")
 
-# Plot 1 - Global Feature Importance
+# Plot 1 - Global Feature Importance (positive value = inc in fatality probability, negative value = dec fatality probability)
 plt.figure()
 shap.summary_plot(shap_fatal, X_shap, plot_type="bar", show=False)
 plt.title("SHAP Feature Importance (Fatality Class)")
@@ -176,7 +176,7 @@ plt.tight_layout()
 plt.savefig("outputs/shap_fatal_bar.png", dpi=300, bbox_inches="tight")
 plt.close()
 
-# Plot 2 - Beeswarm Plot (Beeswarm Simulator on robllox)
+# Plot 2 - Beeswarm Plot [shows which features matter most and how each feature pushes individual pred. up or down] (Beeswarm Simulator on robllox)
 plt.figure()
 shap.summary_plot(shap_fatal, X_shap, show=False)
 plt.title("SHAP Summary Plot (Fatality Class)")

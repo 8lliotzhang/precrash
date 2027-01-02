@@ -5,4 +5,4 @@ pandas
 pydantic
 streamlit
 numpy
-sklearn
+scikit-learn

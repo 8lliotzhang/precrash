@@ -1,4 +1,6 @@
 import numpy as np
+import shap
+import matplotlib.pyplot as plt
 import pandas as pd
 from catboost import CatBoostClassifier, Pool
 from sklearn.metrics import (
@@ -149,3 +151,37 @@ pd.Series(bst.get_feature_importance(), index=X_fit.columns, name='importance') 
 
 # save the model
 bst.save_model("outputs/catboost_v1+wday.cbm")
+
+# SHAP analysis
+
+# Smaple X_test
+SAMPLE_SIZE = min(5000, len(X_test))
+X_shap = X_test.sample(n=SAMPLE_SIZE, random_state=42)
+cb_shap = Pool(X_shap, cat_features=cats)
+
+shap_all = bst.get_feature_importance(cb_shap, type='ShapValues')
+shap_fatal = shap_all[:, fatality_col, :-1]
+
+# Save mean |SHAP| feature importance
+mean_abs_shap = np.abs(shap_fatal).mean(axis=0)
+pd.Series(mean_abs_shap, index=X_shap.columns, name="mean_abs_shap") \
+    .sort_values(ascending=False) \
+    .to_csv("outputs/shap_fatal_importance.csv")
+
+# Plot 1 - Global Feature Importance
+plt.figure()
+shap.summary_plot(shap_fatal, X_shap, plot_type="bar", show=False)
+plt.title("SHAP Feature Importance (Fatality Class)")
+plt.tight_layout()
+plt.savefig("outputs/shap_fatal_bar.png", dpi=300, bbox_inches="tight")
+plt.close()
+
+# Plot 2 - Beeswarm Plot (Beeswarm Simulator on robllox)
+plt.figure()
+shap.summary_plot(shap_fatal, X_shap, show=False)
+plt.title("SHAP Summary Plot (Fatality Class)")
+plt.tight_layout()
+plt.savefig("outputs/shap_fatal_beeswarm.png", dpi=300, bbox_inches="tight")
+plt.close()
+
+print("Saved SHAP plots and CSV to outputs/")

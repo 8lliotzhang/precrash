@@ -13,7 +13,8 @@ print("v1 catboost start!")
 # removed the soft prob force fatality mechanism
 # numeric p_age, v_year
 # output the final model
-# Shapley analysis
+# Shapley analysis (hey did we do this yet)
+# NOW with wday!
 
 
 #categorical vars

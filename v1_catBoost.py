@@ -155,12 +155,12 @@ bst.save_model("outputs/catboost_v1+wday.cbm")
 # SHAP analysis
 
 # Smaple X_test
-SAMPLE_SIZE = min(5000, len(X_test))
-X_shap = X_test.sample(n=SAMPLE_SIZE, random_state=42)
-cb_shap = Pool(X_shap, cat_features=cats)
+SAMPLE_SIZE = min(5000, len(X_test)) # at most 5000 rows, or fewer if test set is smaller
+X_shap = X_test.sample(n=SAMPLE_SIZE, random_state=42) 
+cb_shap = Pool(X_shap, cat_features=cats) 
 
 shap_all = bst.get_feature_importance(cb_shap, type='ShapValues')
-shap_fatal = shap_all[:, fatality_col, :-1]
+shap_fatal = shap_all[:, fatality_col, :-1] # slices (0,1) out and keeps 2 (fatality)
 
 # Save mean |SHAP| feature importance
 mean_abs_shap = np.abs(shap_fatal).mean(axis=0)
